@@ -481,7 +481,9 @@ export function Table({ onBack }: Props = {}) {
               ? `Смотрим сдачу №${viewed.deals.length} из ${game.deals.length}: сдавал `
               : 'Сейчас сдаёт '}
           </span>
-          <span className="font-semibold">{game.players[dealer]}</span>
+          {/* Сдающий — синим: первая рука выводится из него, и его нужно видеть
+              сразу, а не присматриваться к серому (Андрей, 09.12.2026) */}
+          <span className="font-bold text-sky-400">{game.players[dealer]}</span>
           <span className="text-slate-400"> · первая рука </span>
           <span className="font-bold text-yellow-500">{game.players[roleFirstHand]}</span>
         </div>
@@ -496,7 +498,9 @@ export function Table({ onBack }: Props = {}) {
           const changed = playerHasChanges(p)
           const poolD = lastDelta?.pool[p] ?? 0
           const mountD = lastDelta?.mount[p] ?? 0
-          const changedClass = changed && p !== roleFirstHand ? 'ring-2 ring-blue-500/50' : ''
+          // Синий занят сдающим, поэтому «счёт изменился» — нейтральной рамкой
+          const changedClass =
+            changed && p !== roleFirstHand && p !== dealer ? 'ring-2 ring-slate-400/40' : ''
           const isFirstHand = p === roleFirstHand
           const isDealer = p === dealer
           // Третий игрок — вторая рука. Полосу рисуем всем, чтобы карточки были
@@ -508,13 +512,13 @@ export function Table({ onBack }: Props = {}) {
           const roleClass = isFirstHand
             ? 'bg-yellow-500 text-slate-900'
             : isDealer
-              ? 'bg-slate-600 text-slate-100'
+              ? 'bg-sky-500 text-slate-950'
               : 'bg-slate-900 text-slate-500'
           return (
             <div
               key={p}
               className={`bg-slate-800 rounded-2xl p-2 sm:p-5 ${playerColor(p)} ${changedClass} ${
-                isFirstHand ? 'ring-2 ring-yellow-500' : ''
+                isFirstHand ? 'ring-2 ring-yellow-500' : isDealer ? 'ring-4 ring-sky-500' : ''
               }`}
             >
               <div
